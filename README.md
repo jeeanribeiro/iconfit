@@ -3,8 +3,6 @@
 Fit an entire SVG collection to one grid. Preview the results, tune individual icons and export a consistent set.
 
 [![CI](https://github.com/jeeanribeiro/iconfit/actions/workflows/ci.yml/badge.svg)](https://github.com/jeeanribeiro/iconfit/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/iconfit)](https://www.npmjs.com/package/iconfit)
-[![bundle size](https://img.shields.io/bundlephobia/minzip/iconfit)](https://bundlephobia.com/package/iconfit)
 [![license](https://img.shields.io/github/license/jeeanribeiro/iconfit)](LICENSE)
 
 Icons arrive messy: off-center art in arbitrary view boxes, geometry hidden
@@ -13,7 +11,7 @@ what the icon actually paints — shape primitives, nested transforms, and
 stroke caps, joins, and miters included — and rewrites it into a clean,
 centered `0 0 N N` view box with proportionally scaled strokes.
 
-[Open the web editor](https://jeanribeiro.dev/iconfit/) · [GitHub Pages mirror](https://jeeanribeiro.github.io/iconfit/) · [Editor integrations](integrations/)
+[Open the web editor](https://jeanribeiro.dev/iconfit/) · [Download the editor, CLI and extensions](https://github.com/jeeanribeiro/iconfit/releases/latest)
 
 ## Web editor
 
@@ -65,11 +63,9 @@ default repaints everything with `currentColor` — see below.)_
 ## Quickstart
 
 ```sh
-# once (Node 24+)
-npm install -g iconfit
-
-# or ad hoc
-npx iconfit icon.svg icon-24.svg
+# Install the release package (Node 24+)
+npm install -g https://github.com/jeeanribeiro/iconfit/releases/download/v3.1.0/iconfit-3.1.0.tgz
+iconfit icon.svg icon-24.svg
 ```
 
 ## CLI usage
@@ -184,7 +180,7 @@ pnpm typecheck  # tsc --noEmit
 pnpm assets     # regenerate docs/assets via the built CLI
 ```
 
-The [playground](https://jeeanribeiro.github.io/iconfit/) lives in
+The [playground](https://jeanribeiro.dev/iconfit/) lives in
 `playground/` and bundles the library straight from `src/`:
 
 ```sh
