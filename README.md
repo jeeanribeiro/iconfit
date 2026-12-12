@@ -13,6 +13,8 @@ centered `0 0 N N` view box with proportionally scaled strokes.
 
 [Open the web editor](https://jeanribeiro.dev/iconfit/) · [Download the editor, CLI and extensions](https://github.com/jeeanribeiro/iconfit/releases/latest)
 
+Learn [how to center SVG icons and fix uneven padding](https://jeanribeiro.dev/iconfit/guide/) with a worked example, downloadable SVGs and commands for processing a folder.
+
 ## Web editor
 
 Drop files, browse or paste markup. Compare both view boxes at the same scale, overlay the original and inspect the whole set against light, dark and transparent backgrounds. The first import replaces the examples. Keep the tab open until you export your files. Only named presets persist in browser storage.

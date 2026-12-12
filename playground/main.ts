@@ -697,14 +697,6 @@ function action(key: string) {
       zoom = 1;
       display();
       break;
-    case 'help':
-      modal(
-        'Make every SVG fit',
-        '<p>Drop multiple SVGs or paste source with Ctrl / ⌘ V. The first import replaces the examples. Your files stay in this tab.</p><p><b>Compare</b> fits both view boxes to the same frame. <b>Overlay</b> shows the original in pink. <b>Set</b> measures how much of each square is painted.</p><p><b>All icons</b> applies one preset to the whole collection. Use <b>Selected</b> for individual changes. Disable Auto to set the final width of existing strokes.</p><p><b>Optical sizing</b> slightly shrinks heavier silhouettes toward the median ink coverage. Check fine strokes and intentional differences manually.</p><p>Use self-contained SVGs. Convert text to paths. Export components or images, or use the CLI for repeatable builds.</p>',
-        '',
-        () => undefined,
-      );
-      break;
   }
 }
 document.addEventListener('click', (e) => {

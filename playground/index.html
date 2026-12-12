@@ -3,221 +3,354 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Iconfit — Free SVG Icon Normalizer and Batch Resizer</title>
     <meta
       name="description"
-      content="Fit a whole set of SVG icons to one grid. Adjust padding, strokes and colors, compare results and export SVG, PNG or components locally."
+      content="Center and resize SVG icons in batches. Fix viewBox padding and stroke widths, then export SVG, PNG or React, Vue and Svelte components free in your browser."
     />
-    <title>Iconfit · SVG icon normalizer</title>
     <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./reference.css" />
     <script type="module" src="/main.ts"></script>
   </head>
   <body>
-    <header>
-      <div class="wordmark"><img src="./mark.svg" alt="" />Iconfit</div>
-      <span class="tagline">SVG icon normalizer</span>
-      <div class="flex"></div>
-      <button data-action="help" class="plain" title="Quick guide">
-        <i data-lucide="book-open"></i><span>Guide</span>
-      </button>
-      <a
-        aria-label="GitHub repository"
-        title="GitHub"
-        class="plain github"
-        href="https://github.com/jeeanribeiro/iconfit"
-        target="_blank"
-        rel="noopener"
-        ><svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24">
-          <path
-            d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.55-.3-5.23-1.28-5.23-5.7 0-1.25.44-2.28 1.18-3.08-.12-.3-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18A11.2 11.2 0 0 1 12 6.24c.98 0 1.95.13 2.87.38 2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.75.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.43-2.7 5.4-5.25 5.68.41.36.77 1.05.77 2.13v3.17c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"
-          /></svg
-      ></a>
-      <button data-action="import" class="border">
-        <i data-lucide="upload"></i>Import<span class="extra"> SVG</span>
-      </button>
-      <button data-action="export" class="primary">
-        <i data-lucide="download"></i>Export<i data-lucide="chevron-down"></i>
-      </button>
-    </header>
-    <main>
-      <aside id="library">
-        <div class="row bar">
-          <h2>Icons <span id="count"></span></h2>
-          <button
-            class="plain"
-            data-action="clear"
-            title="Clear collection"
-            aria-label="Clear collection"
-          >
-            <i data-lucide="trash-2"></i>
-          </button>
-        </div>
-        <div class="list-tools">
-          <label class="search"
-            ><i data-lucide="search"></i
-            ><input id="search" type="search" placeholder="Search icons" aria-label="Search icons"
-          /></label>
-        </div>
-        <div id="strip"></div>
-        <div class="import-area">
-          <button class="drop" data-action="import">
-            <i data-lucide="cloud-upload"></i>Drop SVGs here<small>or browse files</small></button
-          ><button class="plain paste" data-action="paste">
-            <i data-lucide="clipboard"></i>Paste SVG<kbd>Ctrl V</kbd>
-          </button>
-        </div>
-      </aside>
-      <section id="center">
-        <div id="canvas">
-          <div class="row canvas-head">
-            <button data-action="rename" class="plain filename" title="Rename icon">
-              <span id="filename"></span><i data-lucide="pencil"></i>
-            </button>
-            <div class="segmented" id="modes">
-              <button data-mode="compare" class="active">
-                <i data-lucide="columns-2"></i>Compare</button
-              ><button data-mode="overlay"><i data-lucide="layers"></i>Overlay</button
-              ><button data-mode="set"><i data-lucide="layout-grid"></i>Set</button>
-            </div>
-          </div>
-          <div id="stage"></div>
-          <div id="alerts" role="status"></div>
-          <div class="toolbar">
-            <button data-action="zoomOut" title="Zoom out" aria-label="Zoom out">
-              <i data-lucide="minus"></i>
-            </button>
-            <button data-action="zoomReset" title="Reset zoom" id="zoom">100%</button>
-            <button data-action="zoomIn" title="Zoom in" aria-label="Zoom in">
-              <i data-lucide="plus"></i></button
-            ><b></b>
-            <button data-toggle="grid" aria-label="Grid" title="Grid" aria-pressed="true">
-              <i data-lucide="grid-3x3"></i>
-            </button>
+    <div class="workspace" id="editor" tabindex="-1">
+      <header>
+        <h1 class="wordmark">
+          <img src="./mark.svg" alt="" width="33" height="33" />Iconfit
+          <span class="tagline">SVG icon normalizer</span>
+        </h1>
+        <div class="flex"></div>
+        <a href="#quick-guide" class="plain" title="Quick guide" aria-label="Iconfit guide">
+          <i data-lucide="book-open"></i><span>Guide</span>
+        </a>
+        <a
+          aria-label="GitHub repository"
+          title="GitHub"
+          class="plain github"
+          href="https://github.com/jeeanribeiro/iconfit"
+          target="_blank"
+          rel="noopener"
+          ><svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.55v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.32-1.28-1.67-1.28-1.67-1.04-.71.08-.7.08-.7 1.16.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.55-.3-5.23-1.28-5.23-5.7 0-1.25.44-2.28 1.18-3.08-.12-.3-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18A11.2 11.2 0 0 1 12 6.24c.98 0 1.95.13 2.87.38 2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.75.12 3.05.74.8 1.18 1.83 1.18 3.08 0 4.43-2.7 5.4-5.25 5.68.41.36.77 1.05.77 2.13v3.17c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .7Z"
+            /></svg
+        ></a>
+        <button data-action="import" class="border">
+          <i data-lucide="upload"></i>Import<span class="extra"> SVG</span>
+        </button>
+        <button data-action="export" class="primary">
+          <i data-lucide="download"></i>Export<i data-lucide="chevron-down"></i>
+        </button>
+      </header>
+      <noscript
+        ><p class="fallback">
+          The editor needs JavaScript. You can still read the
+          <a href="./guide/">SVG normalization guide</a> or use the command line.
+        </p>
+        <style>
+          main {
+            display: none !important;
+          }
+          .workspace {
+            height: auto !important;
+            min-height: 0 !important;
+          }
+        </style></noscript
+      >
+      <main aria-label="SVG icon editor">
+        <aside id="library">
+          <div class="row bar">
+            <h2>Icons <span id="count"></span></h2>
             <button
-              data-toggle="guides"
-              aria-label="Center and padding guides"
-              title="Center and padding guides"
-              aria-pressed="true"
-            >
-              <i data-lucide="scan"></i></button
-            ><b></b>
-            <button
-              data-bg="white"
-              aria-label="Light background"
-              title="Light background"
-              aria-pressed="true"
-            ></button>
-            <button data-bg="dark" aria-label="Dark background" title="Dark background"></button>
-            <button
-              data-bg="check"
-              aria-label="Transparent background"
-              title="Transparent background"
-            ></button>
-          </div>
-        </div>
-        <div class="code-panel">
-          <div class="row">
-            <button data-action="toggleCode" class="plain">
-              <i data-lucide="code-xml"></i>Code<i data-lucide="chevron-down"></i>
-            </button>
-            <div class="flex"></div>
-            <select id="format" aria-label="Code format">
-              <option>SVG</option>
-              <option>React</option>
-              <option>Vue</option>
-              <option>Svelte</option>
-            </select>
-            <button class="border" data-action="copy">
-              <i data-lucide="copy"></i>Copy<span class="extra"> code</span>
-            </button>
-          </div>
-          <pre id="code" tabindex="0"></pre>
-        </div>
-      </section>
-      <aside id="inspector">
-        <div class="row bar">
-          <h2>Settings</h2>
-          <button class="plain" data-action="reset" title="Reset settings">
-            <i data-lucide="rotate-ccw"></i>Reset
-          </button>
-        </div>
-        <div class="scope segmented">
-          <button data-scope="all" class="active">All icons</button
-          ><button data-scope="single">Selected</button>
-        </div>
-        <section>
-          <div class="row">
-            <label for="preset">Preset</label
-            ><button class="plain" data-action="save" title="Save as preset">
-              <i data-lucide="bookmark-plus"></i>Save
-            </button>
-          </div>
-          <div class="row">
-            <select id="preset">
-              <option>Default</option></select
-            ><button
-              id="forget"
-              hidden
               class="plain"
-              data-action="forget"
-              title="Delete preset"
-              aria-label="Delete preset"
+              data-action="clear"
+              title="Clear collection"
+              aria-label="Clear collection"
             >
               <i data-lucide="trash-2"></i>
             </button>
           </div>
-        </section>
-        <section>
-          <div class="row">
-            <label for="size">Size</label>
-            <div class="num"><input id="size" type="number" min="1" max="2048" step="1" />px</div>
+          <div class="list-tools">
+            <label class="search"
+              ><i data-lucide="search"></i
+              ><input
+                id="search"
+                type="search"
+                placeholder="Search icons"
+                aria-label="Search icons"
+            /></label>
           </div>
-          <div class="sizes" id="sizes"></div>
-          <div class="row">
-            <label for="padding">Padding</label>
-            <div class="num"><input id="padding" min="0" type="number" step="0.25" />px</div>
+          <div id="strip"></div>
+          <div class="import-area">
+            <button class="drop" data-action="import">
+              <i data-lucide="cloud-upload"></i>Drop SVGs here<small>or browse files</small></button
+            ><button class="plain paste" data-action="paste">
+              <i data-lucide="clipboard"></i>Paste SVG<kbd>Ctrl V</kbd>
+            </button>
           </div>
-          <input type="range" aria-label="Adjust padding" min="0" step="0.25" id="range" />
-          <label
-            class="switch"
-            title="Use rendered ink coverage to soften size differences across the set."
-            >Optical sizing<input id="optical" type="checkbox"
-          /></label>
-        </section>
-        <section>
-          <div class="row">
-            <label for="paint">Color</label
-            ><input type="color" aria-label="Custom color" id="color" />
-          </div>
-          <select id="paint">
-            <option value="preserve">Original colors</option>
-            <option value="currentColor">currentColor</option>
-            <option value="custom">Custom color</option>
-          </select>
-          <div class="row weight">
-            <label for="weight">Stroke width</label
-            ><label class="auto"><input type="checkbox" id="auto" />Auto</label>
-            <div class="num"><input type="number" min=".05" step=".05" id="weight" />px</div>
-          </div>
-        </section>
-        <section>
-          <label class="switch">Optimize with SVGO<input id="optimize" type="checkbox" /></label>
-          <details>
-            <summary>Advanced</summary>
-            <div class="row">
-              <label for="precision">Precision</label>
-              <div class="num"><input type="number" id="precision" min="0" max="10" /></div>
+        </aside>
+        <section id="center" data-nosnippet>
+          <div id="canvas">
+            <div class="row canvas-head">
+              <button data-action="rename" class="plain filename" title="Rename icon">
+                <span id="filename"></span><i data-lucide="pencil"></i>
+              </button>
+              <div class="segmented" id="modes">
+                <button data-mode="compare" class="active">
+                  <i data-lucide="columns-2"></i>Compare</button
+                ><button data-mode="overlay"><i data-lucide="layers"></i>Overlay</button
+                ><button data-mode="set"><i data-lucide="layout-grid"></i>Set</button>
+              </div>
             </div>
-            <label for="policy">Stroke bounds</label
-            ><select id="policy">
-              <option value="accurate">Accurate</option>
-              <option value="half">Half width</option>
-              <option value="ignore">Ignore strokes</option>
-            </select>
-          </details>
+            <div id="stage"></div>
+            <div id="alerts" role="status"></div>
+            <div class="toolbar">
+              <button data-action="zoomOut" title="Zoom out" aria-label="Zoom out">
+                <i data-lucide="minus"></i>
+              </button>
+              <button data-action="zoomReset" title="Reset zoom" id="zoom">100%</button>
+              <button data-action="zoomIn" title="Zoom in" aria-label="Zoom in">
+                <i data-lucide="plus"></i></button
+              ><b></b>
+              <button data-toggle="grid" aria-label="Grid" title="Grid" aria-pressed="true">
+                <i data-lucide="grid-3x3"></i>
+              </button>
+              <button
+                data-toggle="guides"
+                aria-label="Center and padding guides"
+                title="Center and padding guides"
+                aria-pressed="true"
+              >
+                <i data-lucide="scan"></i></button
+              ><b></b>
+              <button
+                data-bg="white"
+                aria-label="Light background"
+                title="Light background"
+                aria-pressed="true"
+              ></button>
+              <button data-bg="dark" aria-label="Dark background" title="Dark background"></button>
+              <button
+                data-bg="check"
+                aria-label="Transparent background"
+                title="Transparent background"
+              ></button>
+            </div>
+          </div>
+          <div class="code-panel">
+            <div class="row">
+              <button data-action="toggleCode" class="plain">
+                <i data-lucide="code-xml"></i>Code<i data-lucide="chevron-down"></i>
+              </button>
+              <div class="flex"></div>
+              <select id="format" aria-label="Code format">
+                <option>SVG</option>
+                <option>React</option>
+                <option>Vue</option>
+                <option>Svelte</option>
+              </select>
+              <button class="border" data-action="copy">
+                <i data-lucide="copy"></i>Copy<span class="extra"> code</span>
+              </button>
+            </div>
+            <pre id="code" tabindex="0"></pre>
+          </div>
         </section>
-        <div class="local"><i data-lucide="shield-check"></i>Processed on your device</div>
-      </aside>
-    </main>
+        <aside id="inspector">
+          <div class="row bar">
+            <h2>Settings</h2>
+            <button class="plain" data-action="reset" title="Reset settings">
+              <i data-lucide="rotate-ccw"></i>Reset
+            </button>
+          </div>
+          <div class="scope segmented">
+            <button data-scope="all" class="active">All icons</button
+            ><button data-scope="single">Selected</button>
+          </div>
+          <section>
+            <div class="row">
+              <label for="preset">Preset</label
+              ><button class="plain" data-action="save" title="Save as preset">
+                <i data-lucide="bookmark-plus"></i>Save
+              </button>
+            </div>
+            <div class="row">
+              <select id="preset">
+                <option>Default</option></select
+              ><button
+                id="forget"
+                hidden
+                class="plain"
+                data-action="forget"
+                title="Delete preset"
+                aria-label="Delete preset"
+              >
+                <i data-lucide="trash-2"></i>
+              </button>
+            </div>
+          </section>
+          <section>
+            <div class="row">
+              <label for="size">Size</label>
+              <div class="num"><input id="size" type="number" min="1" max="2048" step="1" />px</div>
+            </div>
+            <div class="sizes" id="sizes"></div>
+            <div class="row">
+              <label for="padding">Padding</label>
+              <div class="num"><input id="padding" min="0" type="number" step="0.25" />px</div>
+            </div>
+            <input type="range" aria-label="Adjust padding" min="0" step="0.25" id="range" />
+            <label
+              class="switch"
+              title="Use rendered ink coverage to soften size differences across the set."
+              >Optical sizing<input id="optical" type="checkbox"
+            /></label>
+          </section>
+          <section>
+            <div class="row">
+              <label for="paint">Color</label
+              ><input type="color" aria-label="Custom color" id="color" />
+            </div>
+            <select id="paint">
+              <option value="preserve">Original colors</option>
+              <option value="currentColor">currentColor</option>
+              <option value="custom">Custom color</option>
+            </select>
+            <div class="row weight">
+              <label for="weight">Stroke width</label
+              ><label class="auto"><input type="checkbox" id="auto" />Auto</label>
+              <div class="num"><input type="number" min=".05" step=".05" id="weight" />px</div>
+            </div>
+          </section>
+          <section>
+            <label class="switch">Optimize with SVGO<input id="optimize" type="checkbox" /></label>
+            <details>
+              <summary>Advanced</summary>
+              <div class="row">
+                <label for="precision">Precision</label>
+                <div class="num"><input type="number" id="precision" min="0" max="10" /></div>
+              </div>
+              <label for="policy">Stroke bounds</label
+              ><select id="policy">
+                <option value="accurate">Accurate</option>
+                <option value="half">Half width</option>
+                <option value="ignore">Ignore strokes</option>
+              </select>
+            </details>
+          </section>
+          <div class="local"><i data-lucide="shield-check"></i>Processed on your device</div>
+        </aside>
+      </main>
+    </div>
+    <section id="quick-guide" class="reference" aria-labelledby="guide-heading" tabindex="-1">
+      <div class="ref-inner">
+        <div class="ref-nav"><span>Iconfit guide</span><a href="#editor">Back to editor ↑</a></div>
+        <h2 id="guide-heading">How to normalize SVG icons in bulk</h2>
+        <p>
+          Iconfit is a free, open-source SVG icon normalizer by
+          <a href="https://jeanribeiro.dev/">Jean Ribeiro</a>. It measures each drawing, including
+          its strokes, and fits it into a square viewBox. You can give icons from different sources
+          the same margins without stretching them.
+        </p>
+        <ol class="steps">
+          <li>
+            <h3>Import the set</h3>
+            <p>
+              Drop SVG files onto the editor or choose <strong>Import SVG</strong>. To try one icon,
+              paste its markup with Ctrl or ⌘ + V. The first import replaces the examples.
+            </p>
+          </li>
+          <li>
+            <h3>Set the spacing</h3>
+            <p>
+              Choose <strong>All icons</strong>. Start with a 24 px canvas and 2 px padding. Use
+              <strong>Overlay</strong> to compare the original in pink, then
+              <strong>Selected</strong> to fine-tune a single icon.
+            </p>
+          </li>
+          <li>
+            <h3>Export the icons</h3>
+            <p>
+              Choose <strong>Export</strong> for a ZIP of SVGs, PNGs or React, Vue and Svelte
+              components. To use one icon, select a format above the code and choose
+              <strong>Copy code</strong>.
+            </p>
+          </li>
+        </ol>
+        <a class="read-more" href="./guide/" target="_blank" rel="noopener"
+          >See the viewBox calculation and batch CLI examples ↗</a
+        >
+        <h2 id="questions">Common questions</h2>
+        <div class="answers">
+          <details id="resize">
+            <summary>Why do SVGs look different at the same size?</summary>
+            <p>
+              Two 24 px SVGs can have different amounts of empty space inside their viewBoxes.
+              Resizing the outer box keeps that space. Normalizing the drawing changes how much of
+              the box it occupies.
+            </p>
+          </details>
+          <details id="optical-sizing">
+            <summary>How does optical sizing work?</summary>
+            <p>
+              Open <strong>Set</strong> to compare the percentage of each square covered by ink.
+              <strong>Optical sizing</strong> reduces heavier silhouettes by up to 20% using the
+              collection’s median coverage. Check the result at the size you plan to use.
+            </p>
+          </details>
+          <details id="strokes">
+            <summary>How do I make SVG strokes the same width?</summary>
+            <p>
+              Turn off <strong>Auto</strong> next to <strong>Stroke width</strong> and enter the
+              desired width. Only existing strokes change. A filled shape without a stroke stays
+              filled. Use <strong>Accurate</strong> stroke bounds to account for corners and line
+              caps.
+            </p>
+          </details>
+          <details id="svgo">
+            <summary>What is the difference between Iconfit and SVGO?</summary>
+            <p>
+              Iconfit adjusts geometry, position and spacing. SVGO simplifies the SVG markup. Turn
+              on <strong>Optimize with SVGO</strong> to run both steps locally, then compare the
+              result before exporting.
+            </p>
+          </details>
+          <details id="png">
+            <summary>Can I export transparent PNG icons?</summary>
+            <p>
+              Yes. Choose <strong>Export</strong>, select <strong>PNG</strong> and choose 1×, 2× or
+              3×. A 24 px icon produces 24, 48 and 72 px images. The preview background stays out of
+              the file. An opaque background drawn inside the SVG remains.
+            </p>
+          </details>
+          <details id="privacy">
+            <summary>Are my SVG files uploaded?</summary>
+            <p>
+              No. Iconfit processes files in your browser without an account. Named presets stay in
+              this browser. Export your work before closing the tab. For offline use, download
+              <a
+                href="https://github.com/jeeanribeiro/iconfit/releases/download/v3.1.0/Iconfit.html"
+                >the standalone HTML editor</a
+              >.
+            </p>
+          </details>
+          <details id="support">
+            <summary>Which SVG files work best?</summary>
+            <p>
+              Use static, self-contained vector icons. Convert text to outlines and keep references
+              local. The web editor rejects embedded images, scripts and animations. Review artwork
+              with filters, masks or complex CSS after fitting.
+            </p>
+          </details>
+        </div>
+        <div class="ref-foot">
+          <a href="https://github.com/jeeanribeiro/iconfit">Source code</a
+          ><a href="https://github.com/jeeanribeiro/iconfit/releases/tag/v3.1.0"
+            >CLI, Figma and VS Code downloads</a
+          ><a href="#editor">Open editor ↑</a>
+        </div>
+      </div>
+    </section>
     <dialog id="modal"></dialog>
     <div id="toast" role="status" hidden></div>
     <input hidden type="file" multiple accept=".svg,image/svg+xml" id="files" />

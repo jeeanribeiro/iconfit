@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Center SVG Icons and Fix viewBox Padding | Iconfit</title>
+    <meta
+      name="description"
+      content="Learn how to fit an SVG into a 24 × 24 viewBox with 2 px padding, account for stroke width and normalize an icon folder with the Iconfit CLI."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../reference.css" />
+  </head>
+  <body class="reference guide">
+    <header class="guide-top">
+      <a href="../"><img src="../mark.svg" alt="" width="30" height="30" />Iconfit</a
+      ><a href="../">Open editor</a>
+    </header>
+    <main class="ref-inner">
+      <nav aria-label="Breadcrumb" class="crumbs">
+        <a href="https://jeanribeiro.dev/">Jean Ribeiro</a><span aria-hidden="true">/</span
+        ><a href="../">Iconfit</a><span aria-hidden="true">/</span
+        ><span aria-current="page">Guide</span>
+      </nav>
+      <article>
+        <h1>How to center SVG icons and fix uneven padding</h1>
+        <p class="lead">
+          Measure the drawing including its stroke, scale its longest side to the available space,
+          then center it in the new viewBox. For a 24 × 24 icon with 2 px padding, the longest
+          painted side should measure 20 units.
+        </p>
+        <p class="byline">
+          By <a rel="author" href="https://jeanribeiro.dev/">Jean Ribeiro</a> · Tested with
+          <a href="https://github.com/jeeanribeiro/iconfit/releases/tag/v3.1.0">Iconfit 3.1.0</a>
+          · <time datetime="2026-12-12">December 12, 2026</time>
+        </p>
+        <div class="comparison">
+          <figure>
+            <img
+              src="../examples/ring.svg"
+              alt="A ring shifted to the upper left inside a 40 by 40 viewBox"
+              width="190"
+              height="190"
+            />
+            <figcaption>Before · 40 × 40</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="../examples/ring-fitted.svg"
+              alt="The same ring centered with a two-unit margin on all sides"
+              width="190"
+              height="190"
+            />
+            <figcaption>After · 24 × 24</figcaption>
+          </figure>
+        </div>
+        <p class="byline">
+          Both frames have the same display size. Download the
+          <a href="../examples/ring.svg" download>original SVG</a> or the
+          <a href="../examples/ring-fitted.svg" download>normalized SVG</a> to compare the geometry.
+        </p>
+        <h2 id="viewbox">Why does changing width and height leave empty space?</h2>
+        <p>
+          The <code>viewBox</code> defines the coordinate system inside the SVG. Setting
+          <code>width="24"</code> and <code>height="24"</code> scales that entire box, including the
+          empty space. In this example, the ring occupies only 16 of 40 units. Scaling the whole
+          image to 24 px would leave a ring just 9.6 px across.
+        </p>
+        <h2 id="calculation">How much should the drawing scale?</h2>
+        <p>
+          Paste this SVG into <a href="../" target="_blank" rel="noopener">Iconfit</a>. Choose
+          <strong>Size 24</strong>, <strong>Padding 2</strong> and <strong>Auto</strong> stroke
+          width. Keep optical sizing off for this calculation.
+        </p>
+        <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"&gt;
+  &lt;circle cx="14" cy="16" r="7" fill="none"
+    stroke="#4058ec" stroke-width="2"/&gt;
+&lt;/svg&gt;</code></pre>
+        <ol>
+          <li>
+            <strong>Measure the painted diameter.</strong> A circle with radius 7 and a centered
+            2-unit stroke spans 7 × 2 + 2 = 16 units.
+          </li>
+          <li>
+            <strong>Subtract both margins.</strong> A 24-unit canvas leaves 24 − 2 × 2 = 20 units
+            for the drawing.
+          </li>
+          <li>
+            <strong>Scale uniformly.</strong> Divide 20 by 16 to get 1.25. The new radius is 8.75
+            and the stroke width is 2.5.
+          </li>
+          <li>
+            <strong>Center the ring.</strong> Move its center from (14, 16) to (12, 12). The outer
+            edge now runs from 2 to 22 on both axes.
+          </li>
+        </ol>
+        <p>
+          For a rectangular drawing, divide the available space by the larger painted dimension. The
+          shorter side will have more space. For example, a 16 × 8 drawing becomes 20 × 10 with 2
+          units on the left and right and 7 above and below.
+        </p>
+        <h2 id="strokes">How do I keep strokes from getting clipped?</h2>
+        <p>
+          Use <strong>Advanced → Stroke bounds → Accurate</strong>. A square cap can extend past a
+          line endpoint and a sharp miter can reach beyond the path. If your icon system requires a
+          2 px stroke, disable <strong>Auto</strong> and choose 2 px before reviewing the fit. This
+          changes existing strokes and leaves filled shapes alone.
+        </p>
+        <p>
+          Review the final icon at its actual display size. A solid bookmark can look heavier than
+          an outlined one even at identical dimensions. In <strong>Set</strong> view, use the ink
+          percentages and optical sizing to check that difference. For logos with prescribed clear
+          space, keep their original proportions and follow the brand’s spacing rules.
+        </p>
+        <h2 id="batch">How do I normalize a folder of SVGs?</h2>
+        <p>
+          For a one-time batch, drop the files into the <a href="../">SVG editor</a>, choose
+          <strong>All icons</strong> and export a ZIP. For repeated builds, install the
+          <a href="https://github.com/jeeanribeiro/iconfit/releases/tag/v3.1.0">Iconfit CLI</a> with
+          Node.js 24 or later.
+        </p>
+        <pre><code>npm install -g https://github.com/jeeanribeiro/iconfit/releases/download/v3.1.0/iconfit-3.1.0.tgz</code></pre>
+        <p>
+          Run the first command next to your <code>icons</code> folder. It writes separate files
+          into <code>fitted</code>. The second command checks the output without rewriting it.
+        </p>
+        <pre><code>iconfit "icons/*.svg" --out-dir fitted --size 24 --padding 2 --color-mode preserve
+iconfit --check "fitted/*.svg" --size 24 --padding 2 --color-mode preserve</code></pre>
+        <p>
+          The web editor starts with 2 px padding and the original colors. The CLI starts with zero
+          padding and <code>currentColor</code>. The flags above align the two. Review any warnings
+          about unsupported content before committing the files.
+        </p>
+        <h2 id="components">Which format should I export?</h2>
+        <p>
+          Use SVG for scalable artwork. For inline icons that follow text color, choose
+          <code>currentColor</code> and copy a React, Vue or Svelte component. For a 24 px slot that
+          needs a high-resolution bitmap, choose PNG at 2× for a 48 × 48 file.
+        </p>
+        <p>
+          Iconfit is designed for self-contained vector icons. Convert text to paths and check masks
+          or filters visually. You can inspect the
+          <a href="https://github.com/jeeanribeiro/iconfit/blob/v3.1.0/src/core.ts"
+            >normalization code</a
+          >
+          and its
+          <a href="https://github.com/jeeanribeiro/iconfit/tree/v3.1.0/tests">test cases</a>.
+        </p>
+      </article>
+      <footer class="ref-foot">
+        <a href="../#questions">Common questions</a
+        ><a href="https://github.com/jeeanribeiro/iconfit">GitHub</a
+        ><a href="../">Open Iconfit ↑</a>
+      </footer>
+    </main>
+  </body>
+</html>
