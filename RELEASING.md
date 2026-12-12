@@ -15,9 +15,9 @@ Releases are driven by [Changesets](https://github.com/changesets/changesets).
 The publish job is gated behind the repository variable
 `NPM_TRUSTED_PUBLISHING` so it skips cleanly until npm is configured:
 
-1. On npmjs.com, open the `svg-icon-tool` package settings and configure
+1. On npmjs.com, open the `iconfit` package settings and configure
    **Trusted Publishing** for GitHub Actions with:
-   - repository: `jeeanribeiro/svg-icon-tool`
+   - repository: `jeeanribeiro/iconfit`
    - workflow: `release.yml`
 2. In the GitHub repo settings, add an Actions **variable** (not secret)
    `NPM_TRUSTED_PUBLISHING` = `true`.

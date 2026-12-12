@@ -13,7 +13,7 @@ labels: bug
 **Command or API call**
 
 ```sh
-svg-icon-tool input.svg output.svg --size 24
+iconfit input.svg output.svg --size 24
 ```
 
 **What happened**
@@ -28,6 +28,6 @@ Actual output (or error / warning text):
 
 **Environment**
 
-- svg-icon-tool version:
+- iconfit version:
 - Node version:
 - OS:

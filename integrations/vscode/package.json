@@ -1,0 +1,63 @@
+{
+  "name": "iconfit",
+  "displayName": "Iconfit",
+  "publisher": "jeeanribeiro",
+  "version": "3.1.0",
+  "description": "Fit SVG icons to a common grid, with adjustable margins and strokes.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeeanribeiro/iconfit.git"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.cjs",
+  "contributes": {
+    "commands": [
+      {
+        "command": "iconfit.normalize",
+        "title": "Iconfit: Normalize SVG into New Editor"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "iconfit.normalize",
+          "when": "resourceExtname == .svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Iconfit",
+      "properties": {
+        "iconfit.size": {
+          "type": "integer",
+          "default": 24,
+          "minimum": 1,
+          "description": "Square canvas size."
+        },
+        "iconfit.padding": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "Minimum padding on each side."
+        },
+        "iconfit.strokeWidth": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Output stroke width. Zero keeps proportional widths."
+        },
+        "iconfit.currentColor": {
+          "type": "boolean",
+          "default": false,
+          "description": "Repaint with currentColor."
+        }
+      }
+    }
+  }
+}

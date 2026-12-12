@@ -10,7 +10,7 @@
 ## Reporting a vulnerability
 
 Please do not open a public issue for security problems. Instead, use
-[GitHub private vulnerability reporting](https://github.com/jeeanribeiro/svg-icon-tool/security/advisories/new)
+[GitHub private vulnerability reporting](https://github.com/jeeanribeiro/iconfit/security/advisories/new)
 or email contact@jeanribeiro.dev.
 
 You can expect an acknowledgment within a few days. Please include a

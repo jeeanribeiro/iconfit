@@ -16,7 +16,7 @@ export function fixturePath(name: string): string {
 }
 
 export function makeTmpDir(): string {
-  return mkdtempSync(join(tmpdir(), 'svg-icon-tool-'));
+  return mkdtempSync(join(tmpdir(), 'iconfit-'));
 }
 
 const cliPath = join(projectRoot, 'dist', 'cli.js');

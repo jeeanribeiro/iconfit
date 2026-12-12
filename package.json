@@ -1,7 +1,7 @@
 {
-  "name": "svg-icon-tool",
-  "version": "3.0.1",
-  "description": "CLI and library to square, center, and resize SVG icons — with proportional stroke scaling",
+  "name": "iconfit",
+  "version": "3.1.0",
+  "description": "Normalize SVG icon sets with consistent padding, colors and strokes. CLI and TypeScript library.",
   "keywords": [
     "svg",
     "cli",
@@ -14,11 +14,11 @@
     "design-systems",
     "svgo"
   ],
-  "homepage": "https://github.com/jeeanribeiro/svg-icon-tool#readme",
-  "bugs": "https://github.com/jeeanribeiro/svg-icon-tool/issues",
+  "homepage": "https://jeanribeiro.dev/iconfit/",
+  "bugs": "https://github.com/jeeanribeiro/iconfit/issues",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jeeanribeiro/svg-icon-tool.git"
+    "url": "git+https://github.com/jeeanribeiro/iconfit.git"
   },
   "license": "MIT",
   "author": "Jean Ribeiro <contact@jeanribeiro.dev>",
@@ -35,7 +35,7 @@
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "svg-icon-tool": "./dist/cli.js"
+    "iconfit": "./dist/cli.js"
   },
   "files": [
     "dist",
@@ -54,7 +54,8 @@
     "prepublishOnly": "pnpm build",
     "playground:dev": "vite --config vite.playground.config.ts",
     "playground:build": "vite build --config vite.playground.config.ts",
-    "playground:preview": "vite preview --config vite.playground.config.ts"
+    "playground:preview": "vite preview --config vite.playground.config.ts",
+    "integrations": "node scripts/integrations.mjs"
   },
   "dependencies": {
     "commander": "15.0.0",
@@ -66,11 +67,16 @@
   "devDependencies": {
     "@changesets/cli": "2.31.1",
     "@eslint/js": "10.0.1",
+    "@fontsource-variable/inter": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "26.1.1",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "0.27.7",
     "eslint": "10.7.0",
     "eslint-config-prettier": "10.1.8",
+    "fflate": "^0.8.4",
+    "lucide": "^1.91.0",
     "prettier": "3.9.5",
     "tailwindcss": "^4.3.3",
     "tsup": "8.5.1",

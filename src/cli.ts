@@ -15,6 +15,8 @@ interface CliOptions {
   precision: number;
   colorMode: 'currentColor' | 'preserve';
   strokePolicy: 'accurate' | 'half' | 'ignore';
+  strokeWidth?: number;
+  color?: string;
   outDir?: string;
   optimize: boolean;
   check: boolean;
@@ -79,7 +81,7 @@ function planJobs(args: string[], opts: CliOptions): Job[] {
   }
 
   if (!batch) {
-    // Classic pair: svg-icon-tool <input> <output>, "-" for stdin/stdout.
+    // Classic pair: iconfit <input> <output>, "-" for stdin/stdout.
     if (args.length === 2) {
       const [input = '', output = ''] = args;
       const outFile = output === '-' ? null : output;
@@ -142,6 +144,8 @@ function pipeline(raw: string, opts: CliOptions): { svg: string; warnings: strin
     precision: opts.precision,
     colorMode: opts.colorMode,
     strokePolicy: opts.strokePolicy,
+    strokeWidth: opts.strokeWidth,
+    color: opts.color,
   };
   const result = normalizeIcon(raw, options);
   let svg = result.svg;
@@ -242,7 +246,7 @@ function run(args: string[], opts: CliOptions): number {
 const program = new Command();
 
 program
-  .name('svg-icon-tool')
+  .name('iconfit')
   .description('Square, center, and resize SVG icons — strokes included')
   .version(pkg.version)
   .argument(
@@ -252,6 +256,12 @@ program
   )
   .option('-s, --size <number>', 'target size in user units', parseNumber('size'), 24)
   .option('-p, --padding <number>', 'margin kept on every side', parseNumber('padding'), 0)
+  .option(
+    '--stroke-width <number>',
+    'set an output width for all existing strokes',
+    parseNumber('stroke width'),
+  )
+  .option('--color <hex>', 'apply a single hex color, e.g. "#6254eb"')
   .option('--precision <int>', 'decimal places kept in coordinates', parseIntStrict('precision'), 3)
   .addOption(
     new Option('--color-mode <mode>', 'repaint everything with currentColor, or keep paints')

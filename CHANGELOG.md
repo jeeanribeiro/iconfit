@@ -1,4 +1,13 @@
-# svg-icon-tool
+# Iconfit changelog
+
+## 3.1.0
+
+- Renamed SVG Icon Tool to Iconfit. The new CLI and package use `iconfit`.
+- Added fixed stroke width, hex colors, local references and static CSS processing.
+- Rebuilt the web editor for batch comparison, optical sizing, presets, overlays and local exports to SVG, PNG, React, Vue and Svelte.
+- Corrected zero precision, dark previews and multi-file import.
+- Added local Figma and VS Code integrations.
+
 
 ## 3.0.1
 

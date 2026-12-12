@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Iconfit</title>
+  <style>
+    body {
+      font:
+        13px Inter,
+        system-ui,
+        sans-serif;
+      background: var(--figma-color-bg, white);
+      color: var(--figma-color-text, #19223b);
+      padding: 12px;
+      margin: 0;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+    }
+    input {
+      max-width: 90px;
+      background: transparent;
+      color: inherit;
+      padding: 6px;
+      border-radius: 5px;
+      border: 1px solid #99a2b4;
+    }
+    button {
+      background: #4058ec;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 12px;
+      width: 100%;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    p {
+      line-height: 1.5;
+    }
+    #feedback {
+      font-size: 12px;
+    }
+  </style>
+  <p>Fit selected layers into new frames. Originals stay in place.</p>
+  <form>
+    <label>Size (px)<input id="size" type="number" required min="1" max="2048" value="24" /></label
+    ><label
+      >Padding (px)<input
+        id="padding"
+        type="number"
+        required
+        min="0"
+        step="0.25"
+        value="2" /></label
+    ><label
+      >Stroke width (px)<input id="width" type="number" min="0.05" step="0.05" placeholder="Auto"
+    /></label>
+    <label
+      >Apply one color<input id="paint" type="checkbox" /><input
+        id="color"
+        type="color"
+        value="#4058ec"
+    /></label>
+    <button>Fit selection</button>
+  </form>
+  <p role="status" id="feedback"></p>
+  <!-- bundle -->
+</html>

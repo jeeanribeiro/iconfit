@@ -1,4 +1,5 @@
 import { parseSync, stringify, type INode } from 'svgson';
+import { expandReferences, inlineStyles } from './prepare.js';
 import svgpath from 'svgpath';
 import { pathBounds } from './bounds.js';
 import { SHAPE_NAMES, shapeToPathData } from './shapes.js';
@@ -50,6 +51,10 @@ export interface NormalizeOptions {
    * - `ignore`: measure geometry only.
    */
   strokePolicy?: StrokePolicy;
+  /** Set a common output width on existing strokes, in final viewBox units. */
+  strokeWidth?: number;
+  /** Recolor painted shapes with a single CSS hex color. */
+  color?: string;
 }
 
 /** Result returned by {@link normalizeIcon}. */
@@ -88,6 +93,7 @@ type StrokeContext = Readonly<Record<string, string>>;
 interface MeasuredItem {
   node: INode;
   box: Box;
+  geometry: Box;
   /** Uniform scale the flattened transform applied to this element. */
   strokeScale: number;
   /** Resolved stroke width in local units, or null when no stroke is painted. */
@@ -237,6 +243,7 @@ function measureNode(
   const miterlimit = miterlimitRaw === undefined ? 4 : parseFloat(miterlimitRaw);
   state.items.push({
     node,
+    geometry: box,
     box: expandBoundsForStroke(
       box,
       flattened,
@@ -373,7 +380,7 @@ export function normalizeIcon(svg: string, options: NormalizeOptions = {}): Norm
 
   let root: INode;
   try {
-    root = parseSync(svg);
+    root = parseSync(inlineStyles(svg));
   } catch (error) {
     throw new NormalizeError(`input is not valid SVG: ${(error as Error).message}`);
   }
@@ -383,6 +390,21 @@ export function normalizeIcon(svg: string, options: NormalizeOptions = {}): Norm
   const before = stringify(parseSync(svg));
 
   const state: WalkState = { warnings: [], items: [], strokePolicy };
+  try {
+    expandReferences(root, state.warnings);
+  } catch (error) {
+    throw new NormalizeError((error as Error).message);
+  }
+  const fixed = options.strokeWidth;
+  if (
+    fixed !== undefined &&
+    (!Number.isFinite(fixed) || fixed <= 0 || fixed >= size - 2 * padding)
+  ) {
+    throw new NormalizeError('Stroke width must be positive and smaller than the available space.');
+  }
+  if (options.color !== undefined && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(options.color)) {
+    throw new NormalizeError('Use a three or six digit hex color.');
+  }
   walk(root, IDENTITY, {}, state);
   const { warnings, items } = state;
 
@@ -394,25 +416,64 @@ export function normalizeIcon(svg: string, options: NormalizeOptions = {}): Norm
     );
   }
 
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const item of items) {
-    minX = Math.min(minX, item.box[0]);
-    minY = Math.min(minY, item.box[1]);
-    maxX = Math.max(maxX, item.box[2]);
-    maxY = Math.max(maxY, item.box[3]);
-  }
+  // Fixed widths are in destination units. Fit the original geometry against
+  // the destination stroke envelope, including joins on acute angles.
+  function envelope(factor?: number) {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const item of items) {
+      const ctx = item.strokeCtx;
+      const box =
+        factor !== undefined && fixed !== undefined && item.strokeWidth !== null
+          ? expandBoundsForStroke(
+              item.geometry,
+              item.node.attributes.d ?? '',
+              {
+                width: fixed / factor,
+                linecap: ctx['stroke-linecap'] ?? 'butt',
+                linejoin: ctx['stroke-linejoin'] ?? 'miter',
+                miterlimit: Number(ctx['stroke-miterlimit']) || 4,
+              },
+              strokePolicy,
+            )
+          : item.box;
+      minX = Math.min(minX, box[0]);
+      minY = Math.min(minY, box[1]);
+      maxX = Math.max(maxX, box[2]);
+      maxY = Math.max(maxY, box[3]);
+    }
 
-  const width = maxX - minX;
-  const height = maxY - minY;
-  const maxDim = Math.max(width, height);
+    const width = maxX - minX;
+    const height = maxY - minY;
+    const maxDim = Math.max(width, height);
+    return { minX, minY, width, height, maxDim };
+  }
+  const initial = envelope();
+  const { maxDim } = initial;
+  let { minX, minY, width, height } = initial;
   if (!(maxDim > 0)) {
     throw new NormalizeError('content has zero extent');
   }
 
-  const scale = (size - padding * 2) / maxDim;
+  const space = size - padding * 2;
+  let scale = space / maxDim;
+  if (fixed !== undefined && items.some((item) => item.strokeWidth !== null)) {
+    let low = 0,
+      high = scale;
+    const fits = (s: number) => envelope(s).maxDim * s <= space;
+    for (let i = 0; i < 32 && fits(high); i++) high *= 2;
+    for (let i = 0; i < 38; i++) {
+      const mid = (low + high) / 2;
+      if (fits(mid)) low = mid;
+      else high = mid;
+    }
+    if (low === 0)
+      throw new NormalizeError('The stroke does not fit. Reduce the width or padding.');
+    scale = low;
+    ({ minX, minY, width, height } = envelope(scale));
+  }
   const ox = (size - width * scale) / 2;
   const oy = (size - height * scale) / 2;
 
@@ -428,7 +489,9 @@ export function normalizeIcon(svg: string, options: NormalizeOptions = {}): Norm
     if (strokeWidth !== null) {
       // Stroke lengths land on the leaf, resolved and rescaled, so the
       // output no longer depends on inherited values that we cannot scale.
-      node.attributes['stroke-width'] = String(roundTo(strokeWidth * lengthScale, precision));
+      node.attributes['stroke-width'] = String(
+        roundTo(fixed ?? strokeWidth * lengthScale, precision),
+      );
       for (const attr of ['stroke-dasharray', 'stroke-dashoffset'] as const) {
         const raw = strokeCtx[attr];
         if (raw !== undefined && raw.trim() !== '' && raw.trim() !== 'none') {
@@ -446,8 +509,19 @@ export function normalizeIcon(svg: string, options: NormalizeOptions = {}): Norm
     }
   }
 
-  if (colorMode === 'currentColor') {
+  if (colorMode === 'currentColor' || options.color !== undefined) {
     applyCurrentColor(root, warnings);
+    if (options.color !== undefined) {
+      if (!('fill' in root.attributes)) root.attributes.fill = 'currentColor';
+      const hex = options.color;
+      function paint(n: INode) {
+        if (n.name === 'defs') return;
+        if (n.attributes.fill === 'currentColor') n.attributes.fill = hex;
+        if (n.attributes.stroke === 'currentColor') n.attributes.stroke = hex;
+        n.children.forEach(paint);
+      }
+      paint(root);
+    }
   }
 
   root.attributes.viewBox = `0 0 ${size} ${size}`;

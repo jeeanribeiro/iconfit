@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve svg-icon-tool!
+Thanks for helping improve iconfit!
 
 ## Setup
 
